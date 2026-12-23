@@ -1,104 +1,110 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { Phone, Mail, MapPin, Send } from "lucide-react";
+import { useState } from "react";
+import { WhatsappLogo, Envelope, Phone } from "@phosphor-icons/react";
+import Reveal from "./reveal";
+import { EMAIL, WA_DISPLAY, waLink } from "@/lib/site";
+
+type Errors = { name?: string; need?: string };
+
+export function validate(name: string, need: string): Errors {
+  const e: Errors = {};
+  if (!name.trim()) e.name = "Nama wajib diisi.";
+  if (need.trim().length < 10) e.need = "Tulis kebutuhan Anda, minimal 10 karakter.";
+  return e;
+}
 
 export default function Contact() {
+  const [errors, setErrors] = useState<Errors>({});
+  const [sent, setSent] = useState(false);
+
+  function onSubmit(ev: React.FormEvent<HTMLFormElement>) {
+    ev.preventDefault();
+    const data = new FormData(ev.currentTarget);
+    const name = String(data.get("name") ?? "");
+    const need = String(data.get("need") ?? "");
+    const e = validate(name, need);
+    setErrors(e);
+    if (Object.keys(e).length) return;
+    window.open(waLink(`Halo Lautan Cahaya, saya ${name.trim()}. Saya butuh:\n${need.trim()}`), "_blank", "noopener");
+    setSent(true);
+  }
+
+  const field =
+    "mt-2 w-full rounded-lg border bg-white px-3 py-3 body-3 text-foreground outline-none transition-colors placeholder:text-neutral-400 focus:border-primary focus:ring-2 focus:ring-primary/20";
+
   return (
-    <section id="kontak" className="py-24 bg-gray-50 relative">
-      <div className="container mx-auto px-6 md:px-12">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
-
-          {/* Info Section */}
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
+    <section id="kontak" aria-labelledby="kontak-heading" className="px-4 py-24 md:px-8">
+      <Reveal className="mx-auto grid max-w-6xl gap-8 rounded-3xl bg-primary p-6 text-white md:p-12 lg:grid-cols-2 lg:gap-12">
+        <div>
+          <h2 id="kontak-heading" className="heading-4 md:heading-3">
+            Kirim daftar belanja Anda hari ini
+          </h2>
+          <p className="mt-4 body-7 text-white/80">
+            Konsultasi dan penawaran harga gratis, tanpa kewajiban membeli.
+          </p>
+          <a
+            href={waLink()}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn mt-8 bg-secondary text-foreground button-md hover:bg-amber-400 focus-visible:outline-white motion-safe:hover:-translate-y-0.5"
           >
-            <p className="inline-block px-4 py-1.5 rounded-full bg-secondary/10 text-secondary font-semibold text-sm mb-4">
-              Hubungi Kami
-            </p>
-            <h2 className="text-3xl md:text-5xl font-bold text-primary mb-6">
-              Siap Membantu Kebutuhan Anda
-            </h2>
-            <p className="text-textsoft text-lg mb-10 leading-relaxed">
-              Punya pertanyaan mengenai produk atau butuh penawaran harga untuk proyek Anda? Jangan ragu untuk menghubungi tim Lautan Cahaya.
-            </p>
-
-            <div className="space-y-8">
-              <div className="flex items-start gap-6">
-                <div className="w-14 h-14 rounded-2xl bg-white shadow-sm border border-gray-100 flex flex-shrink-0 items-center justify-center text-secondary">
-                  <Phone size={24} />
-                </div>
-                <div>
-                  <h4 className="text-xl font-bold text-primary mb-2">Telepon / WhatsApp</h4>
-                  <p className="text-textsoft leading-relaxed">+62 812 3456 7890<br />Senin - Minggu (08:00 - 21:00)</p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-6">
-                <div className="w-14 h-14 rounded-2xl bg-white shadow-sm border border-gray-100 flex flex-shrink-0 items-center justify-center text-secondary">
-                  <Mail size={24} />
-                </div>
-                <div>
-                  <h4 className="text-xl font-bold text-primary mb-2">Email</h4>
-                  <p className="text-textsoft leading-relaxed">halo@lautancahaya.com<br />sales@lautancahaya.com</p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-6">
-                <div className="w-14 h-14 rounded-2xl bg-white shadow-sm border border-gray-100 flex flex-shrink-0 items-center justify-center text-secondary">
-                  <MapPin size={24} />
-                </div>
-                <div>
-                  <h4 className="text-xl font-bold text-primary mb-2">Lokasi Toko</h4>
-                  <p className="text-textsoft leading-relaxed">Ruko Libersa Garden No.16 <br /> Jl. Karang Satria, Duren Jaya <br />Bekasi Timur, Kota Bekasi<br />Jawa Barat 17111<br /> Indonesia</p>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Form Section */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="bg-white rounded-3xl p-8 lg:p-10 shadow-xl border border-gray-100"
-          >
-            <h3 className="text-2xl font-bold text-primary mb-6">Kirim Pesan</h3>
-            <form className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-primary">Nama Lengkap</label>
-                  <input type="text" className="w-full px-5 py-4 rounded-xl bg-gray-50 border border-gray-200 outline-none focus:border-secondary transition-colors" placeholder="Nama Lengkap" />
-                </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-primary">Email</label>
-                  <input type="email" className="w-full px-5 py-4 rounded-xl bg-gray-50 border border-gray-200 outline-none focus:border-secondary transition-colors" placeholder="email@example.com" />
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-primary">Subjek</label>
-                <input type="text" className="w-full px-5 py-4 rounded-xl bg-gray-50 border border-gray-200 outline-none focus:border-secondary transition-colors" placeholder="Penawaran Proyek / Info Produk" />
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-primary">Pesan</label>
-                <textarea rows={4} className="w-full px-5 py-4 rounded-xl bg-gray-50 border border-gray-200 outline-none focus:border-secondary transition-colors" placeholder="Tulis pesan Anda disini..."></textarea>
-              </div>
-
-              <button type="button" className="w-full flex items-center justify-center gap-2 bg-secondary text-primary font-bold px-8 py-4 rounded-xl hover:bg-amber-400 hover:shadow-lg hover:shadow-secondary/20 transition-all duration-300 transform hover:-translate-y-1">
-                Kirim Pesan
-                <Send size={18} />
-              </button>
-            </form>
-          </motion.div>
-
+            <WhatsappLogo size={20} weight="fill" aria-hidden />
+            Minta penawaran via WhatsApp
+          </a>
+          <ul className="mt-8 flex flex-col gap-3 body-6 text-white/80">
+            <li className="flex items-center gap-3">
+              <Phone size={18} aria-hidden /> {WA_DISPLAY}
+            </li>
+            <li className="flex items-center gap-3">
+              <Envelope size={18} aria-hidden />
+              <a href={`mailto:${EMAIL}`} className="rounded underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-white">
+                {EMAIL}
+              </a>
+            </li>
+          </ul>
         </div>
-      </div>
+
+        {/* Outer rounded-3xl (24px) with 24px+ padding: inner card keeps its own radius */}
+        <form noValidate onSubmit={onSubmit} className="rounded-2xl bg-white p-6 text-foreground">
+          <h3 className="heading-6">Atau tulis di sini</h3>
+          <p className="mt-1 body-6 text-textsoft">Pesan Anda akan dibuka di WhatsApp, tinggal tekan kirim.</p>
+
+          <label className="mt-6 block title-4" htmlFor="name">Nama</label>
+          <input
+            id="name"
+            name="name"
+            autoComplete="name"
+            aria-invalid={!!errors.name}
+            aria-describedby={errors.name ? "name-error" : undefined}
+            placeholder="Contoh: Budi Santoso"
+            className={`${field} ${errors.name ? "border-red-500" : "border-black/10"}`}
+          />
+          {errors.name && <p id="name-error" className="mt-2 caption-5 text-red-600">{errors.name}</p>}
+
+          <label className="mt-4 block title-4" htmlFor="need">Kebutuhan</label>
+          <textarea
+            id="need"
+            name="need"
+            rows={4}
+            aria-invalid={!!errors.need}
+            aria-describedby={errors.need ? "need-error" : undefined}
+            placeholder="Contoh: kabel NYM 2 x 1,5 mm 2 roll, MCB 16A 3 buah"
+            className={`${field} ${errors.need ? "border-red-500" : "border-black/10"}`}
+          />
+          {errors.need && <p id="need-error" className="mt-2 caption-5 text-red-600">{errors.need}</p>}
+
+          <button type="submit" className="btn mt-6 w-full bg-foreground py-3 text-white button-md hover:bg-neutral-800">
+            <WhatsappLogo size={20} weight="fill" aria-hidden />
+            Lanjutkan ke WhatsApp
+          </button>
+          {sent && (
+            <p role="status" className="mt-3 caption-5 text-textsoft">
+              WhatsApp sudah dibuka di tab baru. Kalau tidak muncul, izinkan pop up untuk situs ini.
+            </p>
+          )}
+        </form>
+      </Reveal>
     </section>
   );
 }

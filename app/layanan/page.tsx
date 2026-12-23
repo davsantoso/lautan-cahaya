@@ -1,20 +1,22 @@
 import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
+import PageHeader from "@/components/page-header";
 import Services from "@/components/services";
+import Steps from "@/components/steps";
 import Contact from "@/components/contact";
+
+export const metadata = { title: "Layanan | Lautan Cahaya" };
 
 export default function LayananPage() {
   return (
     <>
       <Navbar />
-      <main className="pt-24 pb-0 bg-white">
-        <div className="container mx-auto px-6 md:px-12 text-center py-16">
-          <h1 className="text-4xl md:text-6xl font-bold text-primary mb-6">Layanan <span className="text-secondary">Kami</span></h1>
-          <p className="text-textsoft text-lg max-w-2xl mx-auto">
-            Solusi yang kami tawarkan tidak terbatas pada penyediaan produk, tetapi juga pelayanan komprehensif bagi sistem kelistrikan Anda.
-          </p>
-        </div>
+      <main id="main">
+        <PageHeader title="Layanan kami">
+          Selain menjual produk, kami membantu Anda merencanakan, menghitung, dan mengurus garansi instalasi listrik.
+        </PageHeader>
         <Services />
+        <Steps />
         <Contact />
       </main>
       <Footer />

@@ -1,117 +1,143 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Zap, Menu, X } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { Lightning, WhatsappLogo } from "@phosphor-icons/react";
+import { EASE } from "./reveal";
+import { NAV_LINKS, waLink } from "@/lib/site";
+
+export function Logo({ className = "" }: { className?: string }) {
+  return (
+    <Link href="/" className={`flex items-center gap-2 rounded-lg title-3 text-foreground focus-visible:outline-2 focus-visible:outline-primary ${className}`}>
+      <span className="flex size-8 items-center justify-center rounded-lg bg-secondary text-foreground">
+        <Lightning size={18} weight="fill" aria-hidden />
+      </span>
+      Lautan Cahaya
+    </Link>
+  );
+}
 
 export default function Navbar() {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const reduce = useReducedMotion();
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
-    };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+    document.body.style.overflow = open ? "hidden" : "";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
 
-  const navLinks = [
-    { name: "Beranda", href: "/" },
-    { name: "Tentang Kami", href: "/tentang" },
-    { name: "Produk", href: "/produk" },
-    { name: "Layanan", href: "/layanan" },
-    { name: "Lokasi", href: "/lokasi" },
-  ];
+  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+  const items = [...NAV_LINKS, { name: "Minta penawaran", href: waLink() }];
 
   return (
-    <motion.header
-      initial={{ y: -100 }}
-      animate={{ y: 0 }}
-      transition={{ duration: 0.5 }}
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isScrolled
-          ? "bg-white/90 backdrop-blur-md shadow-md py-4"
-          : "bg-white py-6"
-      }`}
-    >
-      <div className="container mx-auto px-6 md:px-12 flex items-center justify-between">
-        <Link
-          href="/"
-          className="flex items-center gap-2 text-2xl font-bold text-primary group"
-        >
-          <div className="p-2 bg-primary text-white rounded-lg group-hover:bg-secondary transition-colors duration-300">
-            <Zap size={24} fill="currentColor" />
-          </div>
-          <span>
-            Lautan <span className="text-secondary">Cahaya</span>
-          </span>
-        </Link>
+    <header className="fixed inset-x-0 top-4 z-50 flex justify-center px-4">
+      <nav
+        aria-label="Navigasi utama"
+        className="relative z-10 flex w-full items-center justify-between gap-2 rounded-2xl border border-black/5 bg-white/70 p-2 pl-3 shadow-sm backdrop-blur-md md:w-auto md:justify-center"
+      >
+        <Logo className="mr-2" />
 
-        {/* Desktop Nav */}
-        <nav className="hidden md:flex items-center space-x-8">
-          {navLinks.map((link) => (
-            <Link
-              key={link.name}
-              href={link.href}
-              className="text-sm font-medium text-textsoft hover:text-secondary transition-colors relative group"
-            >
-              {link.name}
-              <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-secondary transition-all duration-300 group-hover:w-full"></span>
-            </Link>
-          ))}
-        </nav>
-
-        <div className="hidden md:block">
-          <Link
-            href="/#kontak"
-            className="flex items-center gap-2 bg-secondary text-primary font-semibold px-6 py-2.5 rounded-full hover:bg-amber-400 hover:shadow-lg hover:shadow-secondary/20 transition-all duration-300 transform hover:-translate-y-0.5"
-          >
-            Hubungi Kami
-          </Link>
-        </div>
-
-        {/* Mobile Menu Toggle */}
-        <button
-          className="md:hidden p-2 text-primary"
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-        >
-          {mobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
-        </button>
-      </div>
-
-      {/* Mobile Nav */}
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            className="md:hidden bg-white border-t border-gray-100 overflow-hidden"
-          >
-            <div className="flex flex-col px-6 py-4 space-y-4">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.name}
-                  href={link.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="text-base font-medium text-primary hover:text-secondary py-2 border-b border-gray-50 last:border-0"
-                >
-                  {link.name}
-                </Link>
-              ))}
+        <ul className="hidden items-center md:flex">
+          {NAV_LINKS.map((link) => (
+            <li key={link.href}>
               <Link
-                href="/#kontak"
-                onClick={() => setMobileMenuOpen(false)}
-                className="inline-flex justify-center flex-1 bg-secondary text-primary font-semibold px-6 py-3 rounded-lg mt-4"
+                href={link.href}
+                aria-current={isActive(link.href) ? "page" : undefined}
+                className="block rounded-lg px-3 py-2 body-5 text-textsoft transition-colors hover:bg-black/5 hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary aria-[current=page]:bg-black/5 aria-[current=page]:text-foreground"
               >
-                Hubungi Kami
+                {link.name}
               </Link>
-            </div>
+            </li>
+          ))}
+        </ul>
+
+        <a
+          href={waLink()}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="btn ml-2 hidden bg-foreground text-white button-sm hover:bg-neutral-800 md:inline-flex"
+        >
+          <WhatsappLogo size={18} weight="fill" aria-hidden />
+          Minta penawaran
+        </a>
+
+        <button
+          type="button"
+          aria-label={open ? "Tutup menu" : "Buka menu"}
+          aria-expanded={open}
+          aria-controls="mobile-menu"
+          onClick={() => setOpen((v) => !v)}
+          className="relative flex size-10 items-center justify-center rounded-lg transition-colors hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.98] md:hidden"
+        >
+          {/* Two lines that rotate into an X */}
+          <motion.span
+            initial={false}
+            className="absolute h-0.5 w-5 rounded-full bg-foreground"
+            animate={open ? { y: 0, rotate: 45 } : { y: -4, rotate: 0 }}
+            transition={{ duration: 0.5, ease: EASE }}
+          />
+          <motion.span
+            initial={false}
+            className="absolute h-0.5 w-5 rounded-full bg-foreground"
+            animate={open ? { y: 0, rotate: -45 } : { y: 4, rotate: 0 }}
+            transition={{ duration: 0.5, ease: EASE }}
+          />
+        </button>
+      </nav>
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            id="mobile-menu"
+            className="fixed inset-0 bg-white/95 backdrop-blur-xl md:hidden"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3, ease: EASE }}
+          >
+            <ul className="flex flex-col gap-2 px-6 pt-24">
+              {items.map((item, i) => {
+                const external = item.href.startsWith("http");
+                return (
+                  <motion.li
+                    key={item.href}
+                    initial={{ opacity: 0, y: reduce ? 0 : 24 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5, ease: EASE, delay: Math.min(i * 0.06, 0.4) }}
+                  >
+                    {external ? (
+                      <a
+                        href={item.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => setOpen(false)}
+                        className="btn mt-4 w-full bg-secondary py-3 text-foreground button-md"
+                      >
+                        <WhatsappLogo size={20} weight="fill" aria-hidden />
+                        {item.name}
+                      </a>
+                    ) : (
+                      <Link
+                        href={item.href}
+                        onClick={() => setOpen(false)}
+                        aria-current={isActive(item.href) ? "page" : undefined}
+                        className="block rounded-xl px-3 py-3 heading-5 text-textsoft transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary aria-[current=page]:bg-surface aria-[current=page]:text-foreground"
+                      >
+                        {item.name}
+                      </Link>
+                    )}
+                  </motion.li>
+                );
+              })}
+            </ul>
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.header>
+    </header>
   );
 }

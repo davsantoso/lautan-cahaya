@@ -1,94 +1,53 @@
-"use client";
+import { SealCheck, Tag, ChatsCircle, Truck } from "@phosphor-icons/react/dist/ssr";
+import Reveal from "./reveal";
 
-import { motion } from "framer-motion";
-import { ShieldCheck, Clock, ThumbsUp, Medal } from "lucide-react";
+const reasons = [
+  {
+    icon: SealCheck,
+    title: "Original dan bergaransi resmi",
+    body: "Kami hanya menjual barang asli berstandar SNI. Garansi pabrik tetap berlaku, jadi Anda aman kalau ada kerusakan.",
+  },
+  {
+    icon: Tag,
+    title: "Harga grosir untuk jumlah besar",
+    body: "Beli satuan untuk perbaikan rumah atau borongan untuk proyek. Makin banyak yang Anda ambil, makin hemat harganya.",
+  },
+  {
+    icon: ChatsCircle,
+    title: "Konsultasi gratis sebelum membeli",
+    body: "Bingung memilih ukuran kabel atau kapasitas MCB? Ceritakan kebutuhan Anda, kami bantu hitung yang pas.",
+  },
+  {
+    icon: Truck,
+    title: "Ambil di toko atau kami antar",
+    body: "Pesanan bisa diambil langsung di Bekasi Timur atau dikirim ke rumah dan lokasi proyek Anda.",
+  },
+];
 
 export default function WhyChooseUs() {
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: { staggerChildren: 0.15 },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 30 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.5 } },
-  };
-
-  const reasons = [
-    {
-      icon: <ShieldCheck size={40} className="text-secondary" />,
-      title: "Kualitas Terjamin",
-      description: "Kami hanya menjual produk asli dan berstandar nasional maupun internasional."
-    },
-    {
-      icon: <Clock size={40} className="text-secondary" />,
-      title: "Layanan Cepat",
-      description: "Proses pesanan dan pengiriman yang cepat untuk memastikan proyek Anda berjalan lancar."
-    },
-    {
-      icon: <ThumbsUp size={40} className="text-secondary" />,
-      title: "Harga Kompetitif",
-      description: "Menawarkan harga grosir dan eceran terbaik tanpa mengorbankan kualitas."
-    },
-    {
-      icon: <Medal size={40} className="text-secondary" />,
-      title: "Berpengalaman",
-      description: "Lebih dari 10 tahun melayani berbagai kebutuhan listrik rumah tangga dan industri."
-    }
-  ];
-
   return (
-    <section className="py-24 bg-primary text-white relative overflow-hidden">
-      {/* Background Pattern */}
-      <div className="absolute inset-0 opacity-10" style={{ backgroundImage: "radial-gradient(#ffffff 1px, transparent 1px)", backgroundSize: "30px 30px" }}></div>
+    <section aria-labelledby="keunggulan" className="bg-surface px-4 py-24 md:px-8">
+      <div className="mx-auto max-w-6xl">
+        <Reveal className="max-w-[680px]">
+          <p className="caption-3 uppercase tracking-wider text-primary">Kenapa Lautan Cahaya</p>
+          <h2 id="keunggulan" className="mt-3 heading-4 md:heading-3">
+            Belanja listrik tanpa takut salah beli
+          </h2>
+        </Reveal>
 
-      <div className="container mx-auto px-6 md:px-12 position-relative z-10">
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <motion.h2
-            initial={{ opacity: 0, y: -20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-3xl md:text-5xl font-bold mb-6"
-          >
-            Mengapa Memilih <span className="text-secondary">Lautan Cahaya</span>?
-          </motion.h2>
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.2 }}
-            className="text-white/80 text-lg"
-          >
-            Dedikasi kami adalah memberikan yang terbaik untuk setiap pelanggan melalui produk unggulan dan layanan prima.
-          </motion.p>
-        </div>
-
-        <motion.div
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8"
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-50px" }}
-        >
-          {reasons.map((reason, index) => (
-            <motion.div
-              key={index}
-              variants={itemVariants}
-              className="bg-white/10 backdrop-blur-md rounded-2xl p-8 border border-white/10 hover:bg-white/20 transition-all duration-300 transform hover:-translate-y-2"
-            >
-              <div className="bg-white/10 w-20 h-20 rounded-2xl flex items-center justify-center mb-6">
-                {reason.icon}
+        <ul className="mt-12 grid gap-4 sm:grid-cols-2">
+          {reasons.map(({ icon: Icon, title, body }, i) => (
+            <Reveal as="li" key={title} delay={i * 0.06}>
+              <div className="h-full rounded-2xl border border-black/5 bg-white p-6 transition-transform duration-500 motion-safe:hover:-translate-y-1">
+                <span className="flex size-12 items-center justify-center rounded-xl bg-secondary/15 text-foreground">
+                  <Icon size={24} weight="duotone" aria-hidden />
+                </span>
+                <h3 className="mt-6 heading-6">{title}</h3>
+                <p className="mt-2 body-3 text-textsoft">{body}</p>
               </div>
-              <h3 className="text-2xl font-bold mb-4">{reason.title}</h3>
-              <p className="text-white/70 leading-relaxed">
-                {reason.description}
-              </p>
-            </motion.div>
+            </Reveal>
           ))}
-        </motion.div>
+        </ul>
       </div>
     </section>
   );
